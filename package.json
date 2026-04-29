@@ -1,0 +1,53 @@
+{
+  "name": "@solsonar/solana-alt-cache",
+  "version": "0.1.0",
+  "description": "Address Lookup Table cache for Solana. Preload + lazy fetch + synchronous resolve of all account keys for a VersionedTransaction without per-tx RPC overhead.",
+  "keywords": [
+    "solana",
+    "alt",
+    "address-lookup-table",
+    "lookup-table",
+    "versioned-transaction",
+    "cache",
+    "rpc",
+    "low-latency",
+    "mev",
+    "indexer"
+  ],
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/",
+    "lint": "node --check src/AltCache.js && node --check src/index.js",
+    "example:resolve": "node examples/resolve-tx.js",
+    "example:preload": "node examples/preload-known.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "peerDependencies": {
+    "@solana/web3.js": "^1.91.0"
+  },
+  "devDependencies": {
+    "@solana/web3.js": "^1.91.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/solsonar/solana-alt-cache.git"
+  },
+  "bugs": {
+    "url": "https://github.com/solsonar/solana-alt-cache/issues"
+  },
+  "homepage": "https://github.com/solsonar/solana-alt-cache#readme",
+  "author": "solsonar",
+  "license": "MIT"
+}
