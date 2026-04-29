@@ -48,6 +48,9 @@
     "url": "https://github.com/solsonar/solana-alt-cache/issues"
   },
   "homepage": "https://github.com/solsonar/solana-alt-cache#readme",
-  "author": "solsonar",
-  "license": "MIT"
+  "author": "Andrija Vujović <vujovic.andrija.b@gmail.com>",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  }
 }
