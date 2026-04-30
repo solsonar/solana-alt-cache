@@ -122,11 +122,31 @@ export class AltCache extends EventEmitter {
     this.commitment  = options.commitment ?? DEFAULT_COMMITMENT;
     this.batchSize   = options.batchSize  ?? DEFAULT_BATCH_SIZE;
 
+    // Token-bucket rate limit on lazy fetches to avoid hammering RPC providers.
+    // `maxRequestsPerSec` caps fire-and-forget fetches; over-budget calls are dropped
+    // (next miss will retry naturally). Set to 0 / null to disable throttling.
+    this.maxRequestsPerSec = options.maxRequestsPerSec ?? 9;
+    /** @private */ this._tokens = this.maxRequestsPerSec || 0;
+    /** @private */ this._lastRefill = Date.now();
+
     /** @private */ this._cache = new Map();      // base58 addr → PublicKey[]
     /** @private */ this._inFlight = new Set();   // currently fetching (dedup)
     /** @private */ this._stats = {
-      hits: 0, misses: 0, lazyFetches: 0, preloaded: 0, errors: 0,
+      hits: 0, misses: 0, lazyFetches: 0, preloaded: 0, errors: 0, throttled: 0,
     };
+  }
+
+  /** @private Refill token bucket since last call (max = maxRequestsPerSec). */
+  _refillTokens() {
+    if (!this.maxRequestsPerSec) return;
+    const now = Date.now();
+    const elapsed = (now - this._lastRefill) / 1000;
+    if (elapsed <= 0) return;
+    this._tokens = Math.min(
+      this.maxRequestsPerSec,
+      this._tokens + elapsed * this.maxRequestsPerSec,
+    );
+    this._lastRefill = now;
   }
 
   /**
@@ -246,6 +266,18 @@ export class AltCache extends EventEmitter {
   _lazyFetch(addrs) {
     const toFetch = addrs.filter((a) => !this._inFlight.has(a));
     if (toFetch.length === 0) return;
+
+    // Token-bucket throttle: drop the call if no token available. The fetch is
+    // fire-and-forget anyway — next miss for the same ALT will retry.
+    if (this.maxRequestsPerSec) {
+      this._refillTokens();
+      if (this._tokens < 1) {
+        this._stats.throttled++;
+        return;
+      }
+      this._tokens -= 1;
+    }
+
     for (const a of toFetch) this._inFlight.add(a);
 
     this.connection
