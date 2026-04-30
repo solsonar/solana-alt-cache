@@ -1,6 +1,6 @@
 {
   "name": "@solsonar/solana-alt-cache",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Address Lookup Table cache for Solana. Preload + lazy fetch + synchronous resolve of all account keys for a VersionedTransaction without per-tx RPC overhead.",
   "keywords": [
     "solana",
